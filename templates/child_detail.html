@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ child.name }} - Detalhes{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-3">
+        <div class="col">
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Voltar ao Dashboard</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Coluna de Perfil -->
+        <div class="col-md-4">
+            <div class="card mb-3">
+                <div class="card-header text-center">
+                    <h4>Perfil</h4>
+                </div>
+                <div class="card-body text-center">
+                    <a href="{% url 'transaction_history' pk=child.pk %}" class="btn btn-outline-info btn-sm position-absolute top-0 end-0 m-2">Extrato</a>
+                    {% if child.avatar %}
+                        <img src="{{ child.avatar.url }}" alt="Avatar de {{ child.name }}" class="rounded-circle mb-3" width="150" height="150">
+                    {% else %}
+                        <i class="bi bi-person-circle" style="font-size: 100px;"></i>
+                    {% endif %}
+                    <h3 class="card-title">{{ child.name }}</h3>
+                    <p class="text-muted">{{ child.age }} anos</p>
+                    <hr>
+                    <h5><i class="bi bi-star-fill text-warning"></i> {{ child.total_xp }} XP</h5>
+                    <h5><i class="bi bi-coin text-primary"></i> {{ child.total_points }} Pontos</h5>
+                </div>
+            </div>
+        </div>
+
+        <!-- Coluna de Atividades -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Atividades</h4>
+                </div>
+                <div class="card-body">
+                    <h5><i class="bi bi-list-task"></i> Missões</h5>
+                    
+                    <h6 class="mt-3">Aguardando Aprovação</h6>
+                    {% if completed_missions %}
+                        <ul class="list-group">
+                            {% for mission in completed_missions %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>{{ mission.title }}</strong>
+                                        <p class="mb-1"><small>{{ mission.description }}</small></p>
+                                        <small class="text-muted">Recompensa: {{ mission.points_reward }} pontos / {{ mission.xp_reward }} XP</small>
+                                    </div>
+                                    <form method="post" action="{% url 'missions:approve' mission.pk %}" class="ms-2">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-success">Aprovar</button>
+                                    </form>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="small text-muted">Nenhuma missão para aprovar.</p>
+                    {% endif %}
+
+                    <h6 class="mt-3">Pendentes</h6>
+                    {% if pending_missions %}
+                        <ul class="list-group">
+                            {% for mission in pending_missions %}
+                                <li class="list-group-item">
+                                    <strong>{{ mission.title }}</strong>
+                                    <p class="mb-1"><small>{{ mission.description }}</small></p>
+                                    <small class="text-muted">Recompensa: {{ mission.points_reward }} pontos / {{ mission.xp_reward }} XP</small>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="small text-muted">Nenhuma missão pendente.</p>
+                    {% endif %}
+                    
+                    <hr class="my-4">
+                    <h5><i class="bi bi-gem"></i> Recompensas Disponíveis</h5>
+                    {% if rewards %}
+                        <ul class="list-group">
+                            {% for reward in rewards %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>{{ reward.name }}</strong>
+                                        {% if reward.description %}<p class="mb-1"><small>{{ reward.description }}</small></p>{% endif %}
+                                        <span class="badge bg-success">{{ reward.cost }} Pontos</span>
+                                    </div>
+                                    <form method="post" action="{% url 'rewards:redeem' reward.id %}" class="ms-2">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-primary"
+                                            {% if child.total_points < reward.cost %}disabled{% endif %}>
+                                            Resgatar
+                                        </button>
+                                    </form>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p>Nenhuma recompensa cadastrada.</p>
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

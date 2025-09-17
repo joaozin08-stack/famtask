@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Extrato de {{ child.name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-3">
+        <div class="col">
+            <a href="{% url 'child_detail' pk=child.pk %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Voltar aos Detalhes</a>
+        </div>
+    </div>
+
+    <h3>Extrato de {{ child.name }}</h3>
+    <p>Saldo atual: <strong>{{ child.total_points }} pontos</strong></p>
+
+    <div class="card">
+        <div class="card-body">
+            <ul class="list-group list-group-flush">
+                {% for tx in transactions %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ tx.description }}</strong>
+                            <br>
+                            <small class="text-muted">{{ tx.date|date:"d/m/Y H:i" }}</small>
+                        </div>
+                        {% if tx.transaction_type == 'earn' %}
+                            <span class="badge bg-success fs-6">+{{ tx.amount }}</span>
+                        {% else %}
+                            <span class="badge bg-danger fs-6">{{ tx.amount }}</span>
+                        {% endif %}
+                    </li>
+                {% empty %}
+                    <li class="list-group-item">Nenhuma transação encontrada.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

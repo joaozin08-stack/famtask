@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2>Dashboard do FamTask</h2>
+        <p>Bem-vindo, {{ parent.user.first_name }}!</p>
+        
+        <h3>Seus Filhos Cadastrados</h3>
+        
+        {% if children %}
+            <div class="row">
+                {% for child in children %}
+                <div class="col-md-4 mb-3">
+                    <div class="card">
+                                    <div class="card-body">
+                                        <h5 class="card-title"><i class="bi bi-person-circle"></i> {{ child.name }}</h5>
+                                        <p class="card-text">
+                                            <strong>Idade:</strong> {{ child.age }} anos<br>
+                                            <strong>Pontos:</strong> {{ child.total_points }}<br>
+                                            <strong>XP:</strong> {{ child.total_xp }}
+                                        </p>
+                        
+                                        <hr>
+                                        <h6><i class="bi bi-list-task"></i> Missões</h6>
+                                        {% if child.missions.all %}
+                                            <ul class="list-group list-group-flush">
+                                            {% for mission in child.missions.all %}
+                                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                    <div>
+                                                        <strong>{{ mission.title }}</strong>
+                                                        <br>
+                                                        <small class="text-muted">{{ mission.points_reward }} pontos / {{ mission.xp_reward }} XP</small>
+                                                    </div>
+                                                    <span class="badge bg-info rounded-pill">{{ mission.get_status_display }}</span>
+                                                </li>
+                                            {% endfor %}
+                                            </ul>
+                                        {% else %}
+                                            <p class="text-muted small">Nenhuma missão cadastrada para {{ child.name }}.</p>
+                                        {% endif %}
+                        
+                                    </div>
+                                    <div class="card-footer bg-transparent border-top-0">
+                                        <a href="{% url 'child_detail' pk=child.pk %}" class="btn btn-sm btn-outline-primary">Ver Detalhes</a>
+                                    </div>                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                <p>Você ainda não cadastrou nenhum filho.</p>
+                <a href="{% url 'child_create' %}" class="btn btn-success">
+                    Cadastrar Primeiro Filho
+                </a>
+            </div>
+        {% endif %}
+        
+        <div class="mt-4">
+            <h4>Ações Rápidas</h4>
+            <a href="{% url 'child_create' %}" class="btn btn-outline-primary me-2">
+                Adicionar Filho
+            </a>
+            <a href="{% url 'missions:create' %}" class="btn btn-outline-secondary me-2">
+                Criar Missão
+            </a>
+            <a href="{% url 'rewards:create' %}" class="btn btn-outline-success">
+                Definir Recompensa
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
